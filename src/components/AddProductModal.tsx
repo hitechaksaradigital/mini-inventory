@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 interface AddProductModalProps {
   onClose: () => void;
@@ -28,15 +29,21 @@ export default function AddProductModal({ onClose, onSuccess }: AddProductModalP
     setError("");
 
     try {
-      const res = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, variant, sku, category, stock }),
+      const { error: insertError } = await supabase.from("products").insert({
+        name,
+        variant: variant || null,
+        sku,
+        category,
+        stock: stock || 0,
+        image_url: null,
       });
 
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error || "Gagal menambahkan produk");
+      if (insertError) {
+        if (insertError.message?.includes("duplicate") || insertError.message?.includes("unique")) {
+          setError("SKU sudah ada");
+        } else {
+          setError(insertError.message || "Gagal menambahkan produk");
+        }
         return;
       }
 

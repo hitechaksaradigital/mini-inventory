@@ -2,20 +2,21 @@
 
 ## Setup Supabase Database
 
-1. Masuk ke dashboard Supabase project Anda
+1. Buka dashboard Supabase project Anda
 2. Buka SQL Editor
-3. Copy dan jalankan isi file `supabase-schema.sql`
-4. Dapatkan connection string di Settings > Database:
-   - Connection string format: `postgresql://postgres:[password]@[host]:5432/postgres`
+3. Jalankan isi file `supabase-schema.sql`
+4. **Untuk anon key**: Nonaktifkan RLS di tabel:
+   ```sql
+   ALTER TABLE products DISABLE ROW LEVEL SECURITY;
+   ALTER TABLE stock_adjustments DISABLE ROW LEVEL SECURITY;
+   ```
 
 ## Environment Variables
 
-Buat file `.env` di root project dengan isi:
-
+Buat file `.env.local` dengan:
 ```env
-SUPABASE_DATABASE_URL=postgresql://postgres:[password]@db.ldvbsgyurpbufpplksaw.supabase.co:5432/postgres
-SUPABASE_URL=https://ldvbsgyurpbufpplksaw.supabase.co
-SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+NEXT_PUBLIC_SUPABASE_URL=https://ldvbsgyurpbufpplksaw.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 ## Development
@@ -25,42 +26,15 @@ npm install
 npm run dev
 ```
 
-## Deploy ke cPanel
-
-### Opsi 1: Node.js App (jika hosting mendukung Node.js)
-
-1. Build project:
-   ```bash
-   npm run build
-   ```
-
-2. Upload semua file ke cPanel melalui File Manager atau FTP
-3. Extract jika diupload dalam bentuk zip
-4. Di cPanel > Node.js, buat aplikasi dengan:
-   - Startup File: `server.js`
-   - Environment variables: isi dari `.env`
-
-### Opsi 2: Static Export + PHP API Proxy
-
-Untuk hosting shared biasa, gunakan static export:
-
-1. Build dan export:
-   ```bash
-   npm run build:cpanel
-   ```
-
-2. Upload folder `out/*` ke public_html
-3. Buat PHP proxy untuk API calls ke Supabase REST API atau gunakan Supabase client JS
-
-## Database Migration (jika ingin dev lokal)
+## Deploy ke cPanel (Static Hosting)
 
 ```bash
-# Generate migration
-npm run db:generate
-
-# Push ke database
-npm run db:push
-
-# atau migrate
-npm run db:migrate
+npm run build
 ```
+
+Folder `out/` akan terbuat. Upload semua isi folder `out/` ke `public_html/` di cPanel.
+
+## Catatan
+
+- Project ini menggunakan Supabase anon key untuk client-side database access
+- Untuk keamanan lebih baik di production, gunakan service_role key atau setup RLS policies yang ketat

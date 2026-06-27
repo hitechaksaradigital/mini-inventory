@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 import type { Product } from "@/app/page";
 
 interface AdjustStockModalProps {
@@ -32,21 +33,28 @@ export default function AdjustStockModal({ product, onClose, onSuccess }: Adjust
     setError("");
 
     try {
-      const res = await fetch(`/api/products/${product.id}/adjust`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, quantity: qty, note }),
+      // Create adjustment record
+      const { error: adjustmentError } = await supabase.from("stock_adjustments").insert({
+        product_id: product.id,
+        type,
+        quantity: qty,
+        note: note || null,
       });
 
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error || "Gagal menyesuaikan stok");
-        return;
-      }
+      if (adjustmentError) throw adjustmentError;
+
+      // Update stock
+      const newStock = type === "in" ? product.stock + qty : product.stock - qty;
+      const { error: updateError } = await supabase
+        .from("products")
+        .update({ stock: newStock })
+        .eq("id", product.id);
+
+      if (updateError) throw updateError;
 
       onSuccess();
-    } catch {
-      setError("Gagal menyesuaikan stok");
+    } catch (err) {
+      setError((err as Error)?.message || "Gagal menyesuaikan stok");
     } finally {
       setLoading(false);
     }

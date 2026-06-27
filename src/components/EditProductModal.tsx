@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 import type { Product } from "@/app/page";
 
 interface EditProductModalProps {
@@ -29,21 +30,28 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
     setError("");
 
     try {
-      const res = await fetch(`/api/products/${product.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, variant, sku, category }),
-      });
+      const { error: updateError } = await supabase
+        .from("products")
+        .update({
+          name,
+          variant: variant || null,
+          sku,
+          category,
+        })
+        .eq("id", product.id);
 
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error || "Gagal memperbarui produk");
+      if (updateError) {
+        if (updateError.message?.includes("duplicate") || updateError.message?.includes("unique")) {
+          setError("SKU sudah ada");
+        } else {
+          setError(updateError.message || "Gagal memperbarui produk");
+        }
         return;
       }
 
       onSuccess();
-    } catch {
-      setError("Gagal memperbarui produk");
+    } catch (err) {
+      setError((err as Error)?.message || "Gagal memperbarui produk");
     } finally {
       setLoading(false);
     }

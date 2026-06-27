@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/lib/supabase";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 import FilterBar from "@/components/FilterBar";
@@ -33,7 +34,6 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [seeded, setSeeded] = useState(false);
 
-  // Modal states
   const [showAddModal, setShowAddModal] = useState(false);
   const [adjustProduct, setAdjustProduct] = useState<Product | null>(null);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
@@ -42,36 +42,79 @@ export default function Home() {
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: "10",
-      });
-      if (search) params.set("search", search);
-      if (category !== "Semua Kategori") params.set("category", category);
-      if (status !== "Semua Status") params.set("status", status);
+      const limit = 10;
+      const offset = (page - 1) * limit;
 
-      const res = await fetch(`/api/products?${params}`);
-      const data = await res.json();
-      setProducts(data.products || []);
-      setTotal(data.total || 0);
-      setTotalPages(data.totalPages || 1);
-    } catch {
-      console.error("Failed to fetch products");
+      let query = supabase.from("products").select("*", { count: "exact" }).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+
+      if (search) {
+        query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+      }
+
+      if (category && category !== "Semua Kategori") {
+        query = query.eq("category", category);
+      }
+
+      if (status && status !== "Semua Status") {
+        if (status === "Tersedia") {
+          query = query.gt("stock", 20);
+        } else if (status === "Stok Menipis") {
+          query = query.gt("stock", 0).lte("stock", 20);
+        } else if (status === "Habis") {
+          query = query.eq("stock", 0);
+        }
+      }
+
+      const { data, count, error } = await query;
+
+      if (error) throw error;
+
+      const mappedProducts: Product[] = (data || []).map((p: Record<string, unknown>) => ({
+        id: p.id as number,
+        name: p.name as string,
+        variant: (p.variant as string) || null,
+        sku: p.sku as string,
+        category: p.category as string,
+        stock: p.stock as number,
+        imageUrl: (p.image_url as string) || null,
+        createdAt: p.created_at as string,
+        updatedAt: p.updated_at as string,
+      }));
+
+      setProducts(mappedProducts);
+      setTotal(count || 0);
+      setTotalPages(Math.max(1, Math.ceil((count || 0) / limit)));
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
     } finally {
       setLoading(false);
     }
   }, [page, search, category, status]);
 
-  // Seed database on first load
-  useEffect(() => {
-    if (!seeded) {
-      fetch("/api/seed", { method: "POST" })
-        .then(() => {
-          setSeeded(true);
-        })
-        .catch(() => setSeeded(true));
+  const seedDatabase = useCallback(async () => {
+    if (seeded) return;
+    
+    try {
+      const { count } = await supabase.from("products").select("*", { count: "exact", head: true });
+      
+      if (!count || count === 0) {
+        const seedProducts = [
+          { name: "Keyboard Mechanical Pro X", variant: "Black RGB", sku: "KB-PROX-001", category: "Elektronik", stock: 142, image_url: "https://images.pexels.com/photos/18311093/pexels-photo-18311093.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=100&w=100" },
+          { name: "Mouse Wireless M3", variant: "Space Grey", sku: "MS-WRLS-003", category: "Elektronik", stock: 12, image_url: "https://images.pexels.com/photos/2657669/pexels-photo-2657669.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=100&w=100" },
+          { name: "Pulpen Gel 0.5 Black", variant: "Pack of 12", sku: "OF-PGL-112", category: "Peralatan Kantor", stock: 0, image_url: "https://images.pexels.com/photos/13583360/pexels-photo-13583360.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=100&w=100" },
+        ];
+        await supabase.from("products").insert(seedProducts);
+      }
+    } catch (error) {
+      console.error("Seed error:", error);
+    } finally {
+      setSeeded(true);
     }
   }, [seeded]);
+
+  useEffect(() => {
+    seedDatabase();
+  }, [seedDatabase]);
 
   useEffect(() => {
     if (seeded) {
@@ -97,7 +140,6 @@ export default function Home() {
       <TopBar search={search} onSearchChange={handleSearchChange} />
 
       <main className="ml-64 mt-16 p-8 min-h-[calc(100vh-4rem)]">
-        {/* Header Section */}
         <div className="flex justify-between items-end mb-6">
           <div>
             <nav className="flex items-center gap-1 text-on-surface-variant mb-1">
@@ -116,7 +158,6 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Filter Bar */}
         <FilterBar
           category={category}
           status={status}
@@ -125,7 +166,6 @@ export default function Home() {
           onReset={handleResetFilters}
         />
 
-        {/* Product Table */}
         <ProductTable
           products={products}
           total={total}
@@ -139,7 +179,6 @@ export default function Home() {
         />
       </main>
 
-      {/* Modals */}
       {showAddModal && (
         <AddProductModal
           onClose={() => setShowAddModal(false)}

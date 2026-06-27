@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 import type { Product } from "@/app/page";
 
 interface DeleteConfirmModalProps {
@@ -18,19 +19,13 @@ export default function DeleteConfirmModal({ product, onClose, onSuccess }: Dele
     setError("");
 
     try {
-      const res = await fetch(`/api/products/${product.id}`, {
-        method: "DELETE",
-      });
+      const { error: deleteError } = await supabase.from("products").delete().eq("id", product.id);
 
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error || "Gagal menghapus produk");
-        return;
-      }
+      if (deleteError) throw deleteError;
 
       onSuccess();
-    } catch {
-      setError("Gagal menghapus produk");
+    } catch (err) {
+      setError((err as Error)?.message || "Gagal menghapus produk");
     } finally {
       setLoading(false);
     }
