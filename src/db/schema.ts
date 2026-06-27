@@ -15,8 +15,13 @@ export const products = pgTable("products", {
 export const stockAdjustments = pgTable("stock_adjustments", {
   id: serial("id").primaryKey(),
   productId: integer("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
-  type: varchar("type", { length: 10 }).notNull(), // 'in' or 'out'
+  type: varchar("type", { length: 10 }).notNull(),
   quantity: integer("quantity").notNull(),
   note: text("note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export type Product = typeof products.$inferSelect;
+export type NewProduct = typeof products.$inferInsert;
+export type StockAdjustment = typeof stockAdjustments.$inferSelect;
+export type NewStockAdjustment = typeof stockAdjustments.$inferInsert;
