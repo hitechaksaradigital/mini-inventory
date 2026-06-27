@@ -16,8 +16,13 @@ export default function Sidebar() {
   return (
     <aside className="fixed left-0 top-0 h-screen flex flex-col p-4 bg-surface-container-lowest border-r border-outline-variant shadow-sm w-64 z-50">
       <div className="mb-8 px-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-primary leading-8">Sistem Stok</h1>
-        <p className="text-xs text-on-surface-variant">Warehouse Alpha</p>
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <span className="material-symbols-outlined text-on-primary text-lg">eco</span>
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-primary leading-8">Sistem Stok</h1>
+        </div>
+        <p className="text-xs text-on-surface-variant mt-1 pl-10">Warehouse Alpha</p>
       </div>
 
       <nav className="flex-1 flex flex-col gap-1">
@@ -25,7 +30,7 @@ export default function Sidebar() {
           <button
             key={item.label}
             onClick={() => setActiveItem(item.label)}
-            className={`flex items-center gap-4 rounded-lg px-4 py-2 transition-colors active:scale-95 duration-100 text-left ${
+            className={`flex items-center gap-4 rounded-lg px-4 py-2.5 transition-colors active:scale-95 duration-100 text-left ${
               activeItem === item.label
                 ? "bg-secondary-container text-on-secondary-container font-bold"
                 : "text-on-surface-variant hover:bg-surface-container-high"

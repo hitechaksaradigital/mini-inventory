@@ -1,60 +1,75 @@
 @import "tailwindcss";
 
 @theme {
-  --color-surface-container-highest: #e4e2e4;
-  --color-on-surface-variant: #45464d;
-  --color-surface-container-lowest: #ffffff;
-  --color-on-secondary-fixed: #0d1c2f;
-  --color-surface-container: #f0edef;
-  --color-on-secondary: #ffffff;
-  --color-on-primary-fixed: #131b2e;
+  /* === GREEN MATERIAL DESIGN 3 THEME === */
+
+  /* Primary - Deep Forest Green */
+  --color-primary: #1a6b3c;
   --color-on-primary: #ffffff;
-  --color-on-primary-fixed-variant: #3f465c;
-  --color-on-tertiary-fixed: #271901;
-  --color-on-primary-container: #7c839b;
-  --color-on-error-container: #93000a;
-  --color-on-background: #1b1b1d;
-  --color-secondary-fixed-dim: #b9c7e0;
-  --color-on-tertiary-container: #98805d;
-  --color-surface-dim: #dcd9db;
-  --color-surface-container-low: #f6f3f5;
-  --color-secondary-container: #d5e3fd;
-  --color-inverse-surface: #303032;
-  --color-primary: #000000;
-  --color-inverse-primary: #bec6e0;
-  --color-background: #fcf8fa;
+  --color-primary-container: #0d3b1f;
+  --color-on-primary-container: #8bc9a0;
+  --color-primary-fixed: #c8f5d8;
+  --color-primary-fixed-dim: #91dba8;
+  --color-on-primary-fixed: #0a2e17;
+  --color-on-primary-fixed-variant: #2d5a3e;
+  --color-inverse-primary: #91dba8;
+
+  /* Secondary - Sage/Muted Green */
+  --color-secondary: #4a6b56;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #d0f0db;
+  --color-on-secondary-container: #3d5c48;
+  --color-secondary-fixed: #d0f0db;
+  --color-secondary-fixed-dim: #a3cfb0;
+  --color-on-secondary-fixed: #0a2214;
+  --color-on-secondary-fixed-variant: #33503f;
+
+  /* Tertiary - Teal/Blue-Green */
+  --color-tertiary: #2b6b5e;
   --color-on-tertiary: #ffffff;
-  --color-on-secondary-container: #57657b;
-  --color-primary-container: #131b2e;
-  --color-tertiary-container: #271901;
-  --color-surface-container-high: #eae7e9;
-  --color-on-secondary-fixed-variant: #3a485c;
-  --color-on-error: #ffffff;
-  --color-on-surface: #1b1b1d;
-  --color-surface-tint: #565e74;
-  --color-surface-bright: #fcf8fa;
-  --color-error-container: #ffdad6;
-  --color-tertiary-fixed: #fcdeb5;
-  --color-primary-fixed-dim: #bec6e0;
-  --color-outline: #76777d;
-  --color-secondary-fixed: #d5e3fd;
-  --color-primary-fixed: #dae2fd;
-  --color-tertiary: #000000;
-  --color-tertiary-fixed-dim: #dec29a;
-  --color-surface: #fcf8fa;
-  --color-outline-variant: #c6c6cd;
+  --color-tertiary-container: #0e3a30;
+  --color-on-tertiary-container: #7dbdad;
+  --color-tertiary-fixed: #c2f5e6;
+  --color-tertiary-fixed-dim: #85d9c5;
+  --color-on-tertiary-fixed: #082e24;
+  --color-on-tertiary-fixed-variant: #1e5448;
+
+  /* Error - Kept for contrast */
   --color-error: #ba1a1a;
-  --color-on-tertiary-fixed-variant: #574425;
-  --color-surface-variant: #e4e2e4;
-  --color-inverse-on-surface: #f3f0f2;
-  --color-secondary: #515f74;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Surface - Light with subtle green tint */
+  --color-background: #f6fbf7;
+  --color-on-background: #171d19;
+  --color-surface: #f6fbf7;
+  --color-on-surface: #171d19;
+  --color-surface-variant: #dce5dd;
+  --color-on-surface-variant: #3f4a42;
+  --color-surface-dim: #d5ddd7;
+  --color-surface-bright: #f6fbf7;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f0f7f1;
+  --color-surface-container: #e8f1ea;
+  --color-surface-container-high: #e2ebe4;
+  --color-surface-container-highest: #dce5de;
+  --color-surface-tint: #1a6b3c;
+
+  /* Outline */
+  --color-outline: #6f7972;
+  --color-outline-variant: #bfc9c1;
+
+  /* Inverse */
+  --color-inverse-surface: #2c322d;
+  --color-inverse-on-surface: #edf2ed;
 
   --font-family-inter: "Inter", sans-serif;
 }
 
 body {
   font-family: var(--font-family-inter);
-  background-color: #fcf8fa;
+  background-color: var(--color-background);
 }
 
 .material-symbols-outlined {
@@ -62,7 +77,7 @@ body {
 }
 
 .zebra-table tr:nth-child(even) {
-  background-color: #f8fafc;
+  background-color: #f3faf5;
 }
 
 .status-dot {
@@ -74,6 +89,6 @@ body {
 }
 
 .modal-overlay {
-  background: rgba(27, 27, 29, 0.4);
+  background: rgba(23, 29, 25, 0.45);
   backdrop-filter: blur(4px);
 }

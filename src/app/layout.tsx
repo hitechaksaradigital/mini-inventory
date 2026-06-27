@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="stylesheet"
         />
       </head>
-      <body className="bg-background text-on-surface antialiased">
+      <body className="bg-background text-on-surface antialiased" style={{ backgroundColor: "#f6fbf7" }}>
         {children}
       </body>
     </html>
