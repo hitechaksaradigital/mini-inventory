@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const navItems = [
-  { icon: "dashboard", label: "Dashboard", active: false },
-  { icon: "inventory_2", label: "Product Catalog", active: true },
-  { icon: "swap_horiz", label: "Transactions", active: false },
-  { icon: "handshake", label: "Partners", active: false },
-  { icon: "settings", label: "Settings", active: false },
+  { icon: "dashboard", label: "Dashboard", href: "/dashboard" },
+  { icon: "inventory_2", label: "Product Catalog", href: "/" },
+  { icon: "swap_horiz", label: "Transactions", href: "#" },
+  { icon: "handshake", label: "Partners", href: "#" },
+  { icon: "settings", label: "Settings", href: "#" },
 ];
 
 export default function Sidebar() {
-  const [activeItem, setActiveItem] = useState("Product Catalog");
+  const pathname = usePathname();
 
   return (
     <aside className="fixed left-0 top-0 h-screen flex flex-col p-4 bg-surface-container-lowest border-r border-outline-variant shadow-sm w-64 z-50">
@@ -26,20 +27,46 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 flex flex-col gap-1">
-        {navItems.map((item) => (
-          <button
-            key={item.label}
-            onClick={() => setActiveItem(item.label)}
-            className={`flex items-center gap-4 rounded-lg px-4 py-2.5 transition-colors active:scale-95 duration-100 text-left ${
-              activeItem === item.label
-                ? "bg-secondary-container text-on-secondary-container font-bold"
-                : "text-on-surface-variant hover:bg-surface-container-high"
-            }`}
-          >
-            <span className="material-symbols-outlined">{item.icon}</span>
-            <span className="text-sm">{item.label}</span>
-          </button>
-        ))}
+        {navItems.map((item) => {
+          const isActive = pathname === item.href;
+          const content = (
+            <>
+              <span
+                className="material-symbols-outlined"
+                style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
+              >
+                {item.icon}
+              </span>
+              <span className="text-sm">{item.label}</span>
+            </>
+          );
+
+          if (item.href === "#") {
+            return (
+              <button
+                key={item.label}
+                className="flex items-center gap-4 rounded-lg px-4 py-2.5 transition-colors active:scale-95 duration-100 text-left text-on-surface-variant hover:bg-surface-container-high cursor-not-allowed opacity-60"
+                disabled
+              >
+                {content}
+              </button>
+            );
+          }
+
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`flex items-center gap-4 rounded-lg px-4 py-2.5 transition-colors active:scale-95 duration-100 text-left ${
+                isActive
+                  ? "bg-secondary-container text-on-secondary-container font-bold"
+                  : "text-on-surface-variant hover:bg-surface-container-high"
+              }`}
+            >
+              {content}
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="mt-auto flex flex-col gap-1 pt-4 border-t border-outline-variant">
